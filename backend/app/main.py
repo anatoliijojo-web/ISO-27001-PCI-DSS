@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from .database import Base, engine, get_db
 from . import models  # noqa: F401 — registers all ORM models with Base.metadata
+from .routers import standards, domains, questions, sessions, results, reports
 
 
 @asynccontextmanager
@@ -36,15 +37,14 @@ app.add_middleware(
 )
 
 # ---------------------------------------------------------------------------
-# Routers — uncomment each as it is implemented in subsequent steps
+# Routers
 # ---------------------------------------------------------------------------
-# from .routers import standards, domains, questions, sessions, results, reports
-# app.include_router(standards.router, prefix="/api")
-# app.include_router(domains.router,   prefix="/api")
-# app.include_router(questions.router, prefix="/api")
-# app.include_router(sessions.router,  prefix="/api")
-# app.include_router(results.router,   prefix="/api")
-# app.include_router(reports.router,   prefix="/api")
+app.include_router(standards.router, prefix="/api")
+app.include_router(domains.router,   prefix="/api")
+app.include_router(questions.router, prefix="/api")
+app.include_router(sessions.router,  prefix="/api")
+app.include_router(results.router,   prefix="/api")
+app.include_router(reports.router,   prefix="/api")
 
 
 # ---------------------------------------------------------------------------
