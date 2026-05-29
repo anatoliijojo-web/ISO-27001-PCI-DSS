@@ -7,6 +7,7 @@ import {
   organizationTypeLabel, readinessLabel, answerCodeLabel,
   formatDateTime,
 } from '../utils/formatters'
+import { domainDisplayName } from '../utils/domainNames'
 import ScoreCard from '../components/ScoreCard'
 import ReportSection from '../components/ReportSection'
 import RecommendationCard from '../components/RecommendationCard'
@@ -150,7 +151,9 @@ export default function ReportPage() {
             return (
               <div key={code} style={{ padding: '12px 20px', borderBottom: '1px solid var(--gray-100)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6, flexWrap: 'wrap', gap: 8 }}>
-                  <span style={{ fontWeight: 600 }}>{d?.name ?? code}</span>
+                  <span style={{ fontWeight: 600 }}>
+                    {d ? domainDisplayName(d.code, d.name) : code}
+                  </span>
                   <div style={{ display: 'flex', gap: 12, fontSize: 13 }}>
                     {ds.critical_gaps > 0 && (
                       <span style={{ color: 'var(--danger)' }}>⚠️ {ds.critical_gaps} крит.</span>

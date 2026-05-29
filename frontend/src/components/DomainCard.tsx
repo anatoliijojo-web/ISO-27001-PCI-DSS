@@ -1,5 +1,6 @@
 import type { Domain } from '../types'
 import ProgressBar from './ProgressBar'
+import { domainDisplayName } from '../utils/domainNames'
 
 interface Props {
   domain: Domain
@@ -24,7 +25,7 @@ export default function DomainCard({ domain, total, answered, onClick }: Props) 
       onKeyDown={e => e.key === 'Enter' && onClick()}
     >
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 }}>
-        <div className="domain-name">{domain.name}</div>
+        <div className="domain-name">{domainDisplayName(domain.code, domain.name)}</div>
         <span className="domain-code">{domain.code}</span>
       </div>
 

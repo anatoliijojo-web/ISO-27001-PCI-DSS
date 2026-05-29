@@ -6,6 +6,7 @@ import {
   formatScore, scoreClass, assessmentTypeLabel,
   organizationTypeLabel, formatDateTime,
 } from '../utils/formatters'
+import { domainDisplayName } from '../utils/domainNames'
 import ScoreCard from '../components/ScoreCard'
 import ProgressBar from '../components/ProgressBar'
 
@@ -129,7 +130,9 @@ export default function ResultsPage() {
             <div key={code} style={{ padding: '12px 20px', borderBottom: '1px solid var(--gray-100)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6, flexWrap: 'wrap', gap: 8 }}>
                 <div>
-                  <span style={{ fontWeight: 600 }}>{d?.name ?? code}</span>
+                  <span style={{ fontWeight: 600 }}>
+                    {d ? domainDisplayName(d.code, d.name) : code}
+                  </span>
                   {' '}
                   <span className="domain-code" style={{ fontSize: 11 }}>{code}</span>
                 </div>

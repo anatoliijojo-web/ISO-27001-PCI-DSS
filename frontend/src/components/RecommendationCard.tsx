@@ -1,29 +1,73 @@
 import { useState } from 'react'
 import type { Recommendation } from '../types'
+import { answerCodeLabel } from '../utils/formatters'
 import GapBadge from './GapBadge'
+
+/** Question context enriched on the page before passing here. */
+export interface QuestionContext {
+  code: string        // e.g. "Q05"
+  title: string       // question title
+  domainName: string  // domain display name (with UA translation)
+  standard: string    // primary_standard_code
+}
 
 interface Props {
   rec: Recommendation
-  questionTitle?: string
+  ctx?: QuestionContext
 }
 
-export default function RecommendationCard({ rec, questionTitle }: Props) {
+export default function RecommendationCard({ rec, ctx }: Props) {
   const [expanded, setExpanded] = useState(false)
 
   return (
     <div className={`rec-card priority-${rec.priority}`}>
-      <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start', marginBottom: 6 }}>
+
+      {/* ── Question context block ── */}
+      {ctx && (
+        <div style={{
+          background: 'var(--gray-50)',
+          border: '1px solid var(--gray-200)',
+          borderRadius: 'var(--radius)',
+          padding: '8px 12px',
+          marginBottom: 10,
+          fontSize: 13,
+        }}>
+          <div style={{ fontWeight: 600, color: 'var(--gray-900)', marginBottom: 4 }}>
+            <span style={{
+              fontFamily: 'monospace',
+              background: 'var(--gray-200)',
+              padding: '1px 6px',
+              borderRadius: 4,
+              marginRight: 6,
+              fontSize: 12,
+            }}>
+              {ctx.code}
+            </span>
+            {ctx.title}
+          </div>
+          <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', color: 'var(--text-muted)' }}>
+            <span>📁 {ctx.domainName}</span>
+            <span>📋 {ctx.standard}</span>
+            <span>
+              💬 Відповідь:{' '}
+              <strong style={{ color: 'var(--text)' }}>
+                {answerCodeLabel(rec.trigger_answer_code)}
+              </strong>
+            </span>
+          </div>
+        </div>
+      )}
+
+      {/* ── Priority + title ── */}
+      <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 6 }}>
         <GapBadge level={rec.priority} />
-        {questionTitle && (
-          <span className="text-sm text-muted">
-            {questionTitle}
-          </span>
-        )}
+        <span className="rec-title" style={{ margin: 0 }}>{rec.title}</span>
       </div>
 
-      <div className="rec-title">{rec.title}</div>
+      {/* ── Recommendation text ── */}
       <div className="rec-text">{rec.recommendation_text}</div>
 
+      {/* ── Remediation steps (collapsible) ── */}
       {rec.remediation_steps && rec.remediation_steps.length > 0 && (
         <div style={{ marginTop: 8 }}>
           <button
