@@ -78,8 +78,11 @@ export default function DomainOverviewPage() {
           </div>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
-          <Link to={`/sessions/${sid}/results`} className="btn btn-primary">
-            📊 Розрахувати результати
+          <Link
+            to={`/sessions/${sid}/results`}
+            className={`btn ${allDone ? 'btn-success' : 'btn-primary'}`}
+          >
+            {allDone ? '✅ Завершити та розрахувати' : '📊 Попередній розрахунок'}
           </Link>
         </div>
       </div>
@@ -115,8 +118,11 @@ export default function DomainOverviewPage() {
 
       {/* Actions */}
       <div className="action-bar">
-        <Link to={`/sessions/${sid}/results`} className="btn btn-primary btn-lg">
-          📊 Перейти до результатів
+        <Link
+          to={`/sessions/${sid}/results`}
+          className={`btn btn-lg ${allDone ? 'btn-success' : 'btn-primary'}`}
+        >
+          {allDone ? '✅ Завершити та розрахувати' : '📊 Попередній розрахунок'}
         </Link>
         <Link to="/history" className="btn btn-secondary">
           Всі оцінювання

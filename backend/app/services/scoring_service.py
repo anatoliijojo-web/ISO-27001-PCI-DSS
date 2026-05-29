@@ -186,8 +186,13 @@ def calculate(session_id: int, db: Session) -> models.AssessmentResult:
     result.needs_review_count = needs_review
     result.generated_at = datetime.utcnow()
 
-    session.status = "completed"
-    session.completed_at = datetime.utcnow()
+    # Only mark completed when every applicable question has been answered
+    if total_answered >= total_applicable > 0:
+        session.status = "completed"
+        session.completed_at = datetime.utcnow()
+    else:
+        session.status = "in_progress"
+        session.completed_at = None
 
     db.flush()
     return result

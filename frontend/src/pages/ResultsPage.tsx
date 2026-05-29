@@ -79,6 +79,14 @@ export default function ResultsPage() {
         </p>
       </div>
 
+      {result.total_answered_questions < result.total_applicable_questions && (
+        <div className="alert alert-warning">
+          ⚠️ <strong>Попередній розрахунок:</strong> оцінювання не завершене —
+          надано {result.total_answered_questions} з {result.total_applicable_questions} відповідей.
+          Результати можуть змінитися після надання всіх відповідей.
+        </div>
+      )}
+
       {result.critical_gap_count > 0 && (
         <div className="alert alert-danger">
           ⚠️ Виявлено <strong>{result.critical_gap_count} критичн{result.critical_gap_count === 1 ? 'у прогалину' : 'і прогалини'}</strong>.
