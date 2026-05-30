@@ -8,10 +8,17 @@ import type {
 const BASE = 'http://localhost:8000/api'
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
-  const res = await fetch(`${BASE}${path}`, {
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    ...options,
-  })
+  let res: Response
+  try {
+    res = await fetch(`${BASE}${path}`, {
+      headers: { 'Content-Type': 'application/json', ...options?.headers },
+      ...options,
+    })
+  } catch {
+    throw new Error(
+      'Не вдалося підключитися до сервера. Перевірте, чи запущено backend API.'
+    )
+  }
   if (res.status === 204) return undefined as T
   if (!res.ok) {
     const body = await res.json().catch(() => ({ detail: res.statusText }))

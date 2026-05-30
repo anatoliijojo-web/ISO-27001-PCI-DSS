@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { Recommendation } from '../types'
 import { answerCodeLabel } from '../utils/formatters'
 import GapBadge from './GapBadge'
+import { translateSecurityTerms } from '../utils/translateTerms'
 
 /** Question context enriched on the page before passing here. */
 export interface QuestionContext {
@@ -43,7 +44,7 @@ export default function RecommendationCard({ rec, ctx }: Props) {
             }}>
               {ctx.code}
             </span>
-            {ctx.title}
+            {translateSecurityTerms(ctx.title)}
           </div>
           <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', color: 'var(--text-muted)' }}>
             <span>📁 {ctx.domainName}</span>
@@ -61,11 +62,11 @@ export default function RecommendationCard({ rec, ctx }: Props) {
       {/* ── Priority + title ── */}
       <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 6 }}>
         <GapBadge level={rec.priority} />
-        <span className="rec-title" style={{ margin: 0 }}>{rec.title}</span>
+        <span className="rec-title" style={{ margin: 0 }}>{translateSecurityTerms(rec.title)}</span>
       </div>
 
       {/* ── Recommendation text ── */}
-      <div className="rec-text">{rec.recommendation_text}</div>
+      <div className="rec-text">{translateSecurityTerms(rec.recommendation_text)}</div>
 
       {/* ── Remediation steps (collapsible) ── */}
       {rec.remediation_steps && rec.remediation_steps.length > 0 && (
@@ -80,7 +81,7 @@ export default function RecommendationCard({ rec, ctx }: Props) {
           {expanded && (
             <ol className="rec-steps">
               {rec.remediation_steps.map((step, i) => (
-                <li key={i}>{step}</li>
+                <li key={i}>{translateSecurityTerms(step)}</li>
               ))}
             </ol>
           )}

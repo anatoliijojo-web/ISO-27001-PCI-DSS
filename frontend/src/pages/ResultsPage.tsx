@@ -29,8 +29,19 @@ export default function ResultsPage() {
 
         if (s.status !== 'completed') {
           setCalcMsg('Розраховуємо результати…')
-          const r = await calculateResults(sid)
-          setResult(r)
+          try {
+            const r = await calculateResults(sid)
+            setResult(r)
+          } catch (calcErr) {
+            // Calculation may have completed server-side despite a network hiccup;
+            // try fetching the already-stored result before surfacing the error.
+            try {
+              const r = await getResults(sid)
+              setResult(r)
+            } catch {
+              throw calcErr
+            }
+          }
         } else {
           const r = await getResults(sid)
           setResult(r)

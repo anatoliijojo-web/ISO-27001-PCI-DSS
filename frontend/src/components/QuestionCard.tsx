@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { ApplicableQuestion } from '../types'
 import { ANSWER_OPTIONS } from '../constants/answerOptions'
 import GapBadge from './GapBadge'
+import { translateSecurityTerms } from '../utils/translateTerms'
 
 interface Props {
   question: ApplicableQuestion
@@ -39,12 +40,13 @@ export default function QuestionCard({ question, selectedCode, onChange }: Props
       {/* Needs review notice */}
       {isNeedsReview && (
         <div className="needs-review-notice">
-          ⚠️ Система не змогла однозначно визначити застосовність: {question.applicability_reason}
+          ⚠️ Система не змогла однозначно визначити застосовність:{' '}
+          {translateSecurityTerms(question.applicability_reason ?? '')}
         </div>
       )}
 
       {/* Question text */}
-      <div className="question-text">{question.question_text}</div>
+      <div className="question-text">{translateSecurityTerms(question.question_text)}</div>
 
       {/* Risk scenario (collapsible) */}
       {question.risk_scenario && (
@@ -59,7 +61,7 @@ export default function QuestionCard({ question, selectedCode, onChange }: Props
           {showRisk && (
             <div className="risk-scenario">
               <div className="risk-title">Ризиковий сценарій</div>
-              <div className="risk-text">{question.risk_scenario}</div>
+              <div className="risk-text">{translateSecurityTerms(question.risk_scenario)}</div>
             </div>
           )}
         </div>

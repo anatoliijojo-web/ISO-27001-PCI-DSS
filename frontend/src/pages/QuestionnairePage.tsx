@@ -3,6 +3,7 @@ import { useParams, useSearchParams, useNavigate, Link } from 'react-router-dom'
 import type { Domain, ApplicableQuestion, UserAnswer } from '../types'
 import { getDomains, getApplicableQuestions, getAnswers, submitAnswers } from '../api/client'
 import { getAnswerCodeById } from '../constants/answerOptions'
+import { domainDisplayName } from '../utils/domainNames'
 import QuestionCard from '../components/QuestionCard'
 import ProgressBar from '../components/ProgressBar'
 
@@ -115,12 +116,20 @@ export default function QuestionnairePage() {
         <span className="breadcrumb-sep">›</span>
         <Link to={`/sessions/${sid}/domains`}>Домени</Link>
         <span className="breadcrumb-sep">›</span>
-        <span>{currentDomain?.name ?? domainCode}</span>
+        <span>
+          {currentDomain
+            ? domainDisplayName(currentDomain.code, currentDomain.name)
+            : domainCode}
+        </span>
       </div>
 
       {/* Header */}
       <div className="page-header">
-        <h1 className="page-title">{currentDomain?.name ?? domainCode}</h1>
+        <h1 className="page-title">
+          {currentDomain
+            ? domainDisplayName(currentDomain.code, currentDomain.name)
+            : domainCode}
+        </h1>
         <p className="page-subtitle">
           {domainQuestions.length} питань · {answeredCount} відповідей
         </p>

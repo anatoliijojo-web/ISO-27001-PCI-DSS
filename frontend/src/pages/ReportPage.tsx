@@ -1,16 +1,17 @@
 import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import type { Report, Domain } from '../types'
-import { getReport, getDomains } from '../api/client'
+import type { Report, Domain, ApplicableQuestion } from '../types'
+import { getReport, getDomains, getApplicableQuestions } from '../api/client'
 import {
   formatScore, scoreClass, assessmentTypeLabel,
   organizationTypeLabel, readinessLabel, answerCodeLabel,
   formatDateTime,
 } from '../utils/formatters'
+import { translateSecurityTerms } from '../utils/translateTerms'
 import { domainDisplayName } from '../utils/domainNames'
 import ScoreCard from '../components/ScoreCard'
 import ReportSection from '../components/ReportSection'
-import RecommendationCard from '../components/RecommendationCard'
+import RecommendationCard, { type QuestionContext } from '../components/RecommendationCard'
 import GapBadge from '../components/GapBadge'
 import ProgressBar from '../components/ProgressBar'
 
@@ -18,14 +19,15 @@ export default function ReportPage() {
   const { sessionId } = useParams<{ sessionId: string }>()
   const sid = Number(sessionId)
 
-  const [report,  setReport]  = useState<Report | null>(null)
-  const [domains, setDomains] = useState<Domain[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error,   setError]   = useState<string | null>(null)
+  const [report,    setReport]    = useState<Report | null>(null)
+  const [domains,   setDomains]   = useState<Domain[]>([])
+  const [questions, setQuestions] = useState<ApplicableQuestion[]>([])
+  const [loading,   setLoading]   = useState(true)
+  const [error,     setError]     = useState<string | null>(null)
 
   useEffect(() => {
-    Promise.all([getReport(sid), getDomains()])
-      .then(([r, d]) => { setReport(r); setDomains(d) })
+    Promise.all([getReport(sid), getDomains(), getApplicableQuestions(sid)])
+      .then(([r, d, q]) => { setReport(r); setDomains(d); setQuestions(q) })
       .catch(e => setError(e.message))
       .finally(() => setLoading(false))
   }, [sid])
@@ -35,8 +37,24 @@ export default function ReportPage() {
   if (!report) return null
 
   const domainMap   = Object.fromEntries(domains.map(d => [d.code, d]))
+  const domainIdMap = new Map(domains.map(d => [d.id, d]))
+  const qMap        = new Map(questions.map(q => [q.id, q]))
+  const qCodeMap    = new Map(questions.map(q => [q.code, q]))
+
   const domainEntries = Object.entries(report.domain_scores)
     .sort((a, b) => (domainMap[a[0]]?.sort_order ?? 99) - (domainMap[b[0]]?.sort_order ?? 99))
+
+  function buildCtx(questionId: number): QuestionContext | undefined {
+    const q = qMap.get(questionId)
+    if (!q) return undefined
+    const d = domainIdMap.get(q.domain_id)
+    return {
+      code:       q.code,
+      title:      q.title,
+      domainName: d ? domainDisplayName(d.code, d.name) : String(q.domain_id),
+      standard:   q.primary_standard_code,
+    }
+  }
 
   const PRIORITY_ORDER = ['critical', 'high', 'medium', 'low']
   const recGroups = PRIORITY_ORDER
@@ -66,7 +84,7 @@ export default function ReportPage() {
       {/* Disclaimer */}
       <div className="disclaimer">
         <div className="disclaimer-title">⚠️ Методологічне застереження</div>
-        {report.disclaimer}
+        {translateSecurityTerms(report.disclaimer)}
       </div>
 
       {report.has_critical_gap_warning && (
@@ -124,19 +142,26 @@ export default function ReportPage() {
                 </tr>
               </thead>
               <tbody>
-                {report.critical_gaps.map(g => (
-                  <tr key={g.question_code}>
-                    <td><code>{g.question_code}</code></td>
-                    <td>{g.question_title}</td>
-                    <td>{g.domain}</td>
-                    <td><span className="badge badge-info">{g.standard}</span></td>
-                    <td>
-                      <span className="badge badge-critical">
-                        {answerCodeLabel(g.answer)}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
+                {report.critical_gaps.map(g => {
+                  const gq = qCodeMap.get(g.question_code)
+                  const gd = gq ? domainIdMap.get(gq.domain_id) : undefined
+                  const domainLabel = gd
+                    ? domainDisplayName(gd.code, gd.name)
+                    : translateSecurityTerms(g.domain)
+                  return (
+                    <tr key={g.question_code}>
+                      <td><code>{g.question_code}</code></td>
+                      <td>{translateSecurityTerms(g.question_title)}</td>
+                      <td>{domainLabel}</td>
+                      <td><span className="badge badge-info">{g.standard}</span></td>
+                      <td>
+                        <span className="badge badge-critical">
+                          {answerCodeLabel(g.answer)}
+                        </span>
+                      </td>
+                    </tr>
+                  )
+                })}
               </tbody>
             </table>
           </div>
@@ -179,7 +204,7 @@ export default function ReportPage() {
                 <GapBadge level={p} />
                 <span style={{ fontWeight: 400, color: 'var(--text-muted)', fontSize: 13 }}>{items.length} рек.</span>
               </h3>
-              {items.map(r => <RecommendationCard key={r.id} rec={r} />)}
+              {items.map(r => <RecommendationCard key={r.id} rec={r} ctx={buildCtx(r.question_id)} />)}
             </div>
           ))}
         </ReportSection>

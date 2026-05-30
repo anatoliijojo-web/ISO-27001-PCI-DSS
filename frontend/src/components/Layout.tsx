@@ -17,9 +17,10 @@ export default function Layout({ children }: Props) {
             🔒 ISO 27001 &amp; PCI DSS Assessment
           </Link>
           <nav className="header-nav">
-            <Link to="/"        className={nav('/')}>Головна</Link>
-            <Link to="/setup"   className={nav('/setup')}>Нове оцінювання</Link>
-            <Link to="/history" className={nav('/history')}>Історія</Link>
+            <Link to="/"         className={nav('/')}>Головна</Link>
+            <Link to="/setup"    className={nav('/setup')}>Нове оцінювання</Link>
+            <Link to="/history"  className={nav('/history')}>Історія</Link>
+            <Link to="/glossary" className={nav('/glossary')}>Довідник термінів</Link>
           </nav>
         </div>
       </header>
